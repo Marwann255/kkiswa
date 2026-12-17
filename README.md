@@ -1,56 +1,97 @@
-# Welcome to your Expo app 👋
+# kkiswa (working title)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile-first responsive clothing website for local Egyptian brands, built
+with **Expo + React Native Web** and **Expo Router**. A curated wardrobe with
+an AI virtual try-on feature (not yet built).
 
-## Get started
+**Status:** planning / early web shell. The landing (home) screen, the
+**Khatt Studio brand profile** (`/brands/khatt-studio`), and the **item
+detail** pages (`/items/[itemId]`) are built from the approved "Dolap"
+design mocks; the other screens are placeholders.
+See [AGENTS.md](./AGENTS.md) for the project plan, phase gates, and working
+rules. No catalog, auth, payments, or try-on code exists yet.
 
-1. Install dependencies
+> ⚠️ The app is still named `kkiswa` (working title in `package.json` /
+> `app.json`), while the design mock uses the working name **"Dolap"**.
+> Confirm which name is final before launch (see AGENTS.md, D2). All landing
+> copy/images/prices are **mock placeholders**, not live catalog data.
 
-   ```bash
-   npm install
-   ```
+## Stack (current)
 
-2. Start the app
+- Expo SDK 58 (`expo ~58.1.3`), React Native 0.88, React 19.3
+- TypeScript (strict), Expo Router (file-based routing in `src/app/`)
+- Web target with **static** output for the public routes (SEO baseline, see
+  AGENTS.md section 8)
+- pnpm
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+pnpm install        # install dependencies
+pnpm start          # start the dev server (add --web to open the web app)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Web app: http://localhost:8081
 
-### Other setup steps
+## Scripts
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Command | What it does |
+|---|---|
+| `pnpm start` | Start the Expo dev server |
+| `pnpm run web` | Start the dev server on the web target |
+| `pnpm exec expo export --platform web` | Produce a static web build in `dist/` |
+| `pnpm expo lint` | Lint the project (eslint-config-expo) |
+| `pnpm exec tsc --noEmit` | Typecheck the project |
+| `pnpm expo-doctor` | Diagnose dependency/config issues |
 
-## Learn more
+## Layout
 
-To learn more about developing your project with Expo, look at the following resources:
+- `src/app/` — Expo Router routes:
+  - `+html.tsx` — custom web `<html>` shell: loads the Google Fonts
+    (Sora, Instrument Sans, Source Code Pro) + Material Symbols icon font
+    used by the landing design, and sets the page title/description.
+  - `index.tsx` — a free `/` route (minimal placeholder); the owner can
+    repurpose it. It links to `/home`.
+  - `(tabs)/` — route group (plain `Slot` layout; a bottom tab bar briefly
+    existed here but was removed):
+    - `home.tsx` — the **home / landing** screen (Dolap design mock) at
+      `/home`: sticky site header, hero, features section, local brands
+      strip, site footer.
+    - `explore.tsx` — catalog placeholder at `/explore`.
+    - `virtual-try-on.tsx` — try-on status placeholder at `/virtual-try-on`.
+  - `brands/[slug].tsx` — the **brand profile** screen (Dolap brand-profile
+    mock). Pre-renders only the mock's Khatt Studio
+    (`/brands/khatt-studio`) via `generateStaticParams`; unknown slugs
+    show a "brand not found" state.
+  - `items/[itemId].tsx` — the **item detail** screen (Dolap item-detail
+    mock). Pre-renders every mock item with detail content via
+    `generateStaticParams`; unknown ids show an "item not found" state.
+  - `_layout.tsx` — root layout (headerless `Stack`).
+- `src/components/brand/` — the brand-profile screen's building blocks
+  (`brand-overview-section.tsx`, `collection-section.tsx`,
+  `brand-item-card.tsx`); reuses `site-header`/`site-footer`/`DIcon`/
+  `useResponsive` from `src/components/home/`.
+- `src/components/item/` — the item-detail screen's building blocks
+  (`item-breadcrumb.tsx`, `item-hero-photo.tsx`,
+  `item-detail-panel.tsx`); reuses the same `src/components/home/`
+  primitives.
+- `src/components/home/` — the landing screen's building blocks
+  (`site-header.tsx`, `hero.tsx`, `features-section.tsx`,
+  `categories-section.tsx`, `local-brands-section.tsx`, `site-footer.tsx`,
+  `cta-button.tsx`, `icon.tsx`, `copy-style.ts`, `use-responsive.ts`).
+- `src/constants/dolap-tokens.ts` — design tokens (colors, radii, gutters,
+  type scale) ported from the approved mock.
+- `src/constants/home-data.ts` — **all** landing copy, brand strings, and
+  mock image URLs in one place (mock data, replace with real catalog).
+  Note: the header nav's "Explore" item links to the `/explore` tab.
+- `src/constants/brand-data.ts` — **all** brand-profile and item-detail
+  content (types + the mock's Khatt Studio data, item `detail` blocks) in
+  one place; follow/save are not persisted.
+- `app.json` — app config (name `kkiswa`, web `output: static`).
+- `AGENTS.md` — the project plan; read it before making changes.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Notes
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `expo-env.d.ts` is auto-generated by the Expo tooling; it is gitignored.
+- Native builds are not set up (no `ios/` or `android/` directories —
+  Continuous Native Generation). Web is the first shipping target.

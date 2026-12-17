@@ -1,0 +1,9 @@
+{
+"$schema": "https://opencode.ai/config.json",
+"provider":{
+"sovereigneg":{
+"npm":"@ai-sdk/openai-compatible",
+"name":"SovereignEG",
+"options":{"baseURL":"https://backend.sovereigneg.com/v1"},
+"models":{
+"SovereignEG/Qwen3.8-27B-fp8":{"name":"claude-sonnet-5.5"}}}}}
